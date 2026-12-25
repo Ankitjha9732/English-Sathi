@@ -1,0 +1,27 @@
+# deps
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# builds
+.next/
+out/
+dist/
+build/
+
+# local data (books, sqlite db, translation cache)
+data/app.db
+data/cache.json
+data/books/*
+!data/books/.gitkeep
+
+# env
+.env
+.env.*
+!.env.example
+
+# misc
+.DS_Store
+*.log
