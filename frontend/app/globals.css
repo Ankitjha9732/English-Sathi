@@ -2,20 +2,53 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --bg: #f5f5f5;
-  --surface: #ffffff;
-  --surface-2: #fafafa;
-  --ink: #111111;
-  --muted: #6b7280;
-  --line: #e5e7eb;
-  --accent: #ff6b3d;
-  --accent-soft: #fff1ec;
-  --success: #10b981;
-  --danger: #ef4444;
-  --radius-card: 24px;
-  --radius-md: 14px;
-  --radius-pill: 999px;
+:root,
+[data-reader-theme="paper"] {
+  --color-bg: 247 241 227;
+  --color-surface: 255 251 242;
+  --color-surface-2: 243 236 221;
+  --color-ink: 43 38 32;
+  --color-muted: 107 98 85;
+  --color-line: 230 221 203;
+  --color-accent: 15 107 92;
+  --color-accent-soft: 220 235 229;
+  --color-contrast: 255 251 242;
+  --color-success: 15 122 90;
+  --color-danger: 180 35 24;
+  --color-warning: 180 83 9;
+  color-scheme: light;
+}
+
+[data-reader-theme="light"] {
+  --color-bg: 250 250 248;
+  --color-surface: 255 255 255;
+  --color-surface-2: 244 244 242;
+  --color-ink: 31 31 31;
+  --color-muted: 95 99 104;
+  --color-line: 232 232 228;
+  --color-accent: 15 107 92;
+  --color-accent-soft: 222 239 234;
+  --color-contrast: 255 255 255;
+  --color-success: 15 122 90;
+  --color-danger: 180 35 24;
+  --color-warning: 180 83 9;
+  color-scheme: light;
+}
+
+[data-reader-theme="night"] {
+  --color-bg: 22 20 15;
+  --color-surface: 32 29 23;
+  --color-surface-2: 42 38 30;
+  --color-ink: 217 210 195;
+  --color-muted: 156 148 132;
+  --color-line: 58 52 42;
+  --color-accent: 95 191 168;
+  --color-accent-soft: 31 56 50;
+  --color-contrast: 22 20 15;
+  --color-success: 110 231 183;
+  --color-danger: 248 113 113;
+  --color-warning: 251 191 36;
+  color-scheme: dark;
 }
 
 @layer base {
@@ -30,12 +63,12 @@
   }
 
   ::selection {
-    background-color: var(--accent-soft);
-    color: var(--ink);
+    background-color: rgb(var(--color-accent) / 0.24);
+    color: rgb(var(--color-ink));
   }
 
   :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid rgb(var(--color-accent));
     outline-offset: 2px;
   }
 
@@ -63,11 +96,11 @@
   }
 
   .pill-primary {
-    @apply bg-ink text-white hover:bg-black;
+    @apply bg-ink text-contrast hover:opacity-90;
   }
 
   .pill-outline {
-    @apply border border-line bg-white text-ink hover:bg-surface-2;
+    @apply border border-line bg-surface text-ink hover:bg-surface-2;
   }
 
   .chip {
@@ -84,31 +117,31 @@
 
   /* Inputs ------------------------------------------------------------------ */
   .input {
-    @apply w-full rounded-[14px] border border-line bg-white px-4 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/70 focus:border-accent focus:ring-2 focus:ring-accent/20;
+    @apply w-full rounded-[14px] border border-line bg-surface px-4 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/70 focus:border-accent focus:ring-2 focus:ring-accent/20;
   }
 
   /* Legacy button helpers kept as pills so every surface stays consistent --- */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-ink px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-ink px-4 py-2 text-sm font-medium text-contrast transition-opacity duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors duration-200 hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-surface-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-muted transition-colors duration-200 hover:bg-surface-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-danger px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#dc2626] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-danger px-4 py-2 text-sm font-medium text-white transition-opacity duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:opacity-50;
   }
 }
 
 @layer utilities {
   .scroll-soft {
     scrollbar-width: thin;
-    scrollbar-color: #d4d4d8 transparent;
+    scrollbar-color: rgb(var(--color-line)) transparent;
   }
 
   .scroll-soft::-webkit-scrollbar {
@@ -121,14 +154,14 @@
   }
 
   .scroll-soft::-webkit-scrollbar-thumb {
-    background-color: #d4d4d8;
+    background-color: rgb(var(--color-line));
     border-radius: 999px;
     border: 2px solid transparent;
     background-clip: content-box;
   }
 
   .scroll-soft:hover::-webkit-scrollbar-thumb {
-    background-color: #a1a1aa;
+    background-color: rgb(var(--color-muted) / 0.5);
   }
 
   .no-scrollbar {
@@ -139,20 +172,10 @@
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
-}
 
-/* Dark reader panel ------------------------------------------------------- */
-.reader-dark ::selection {
-  background-color: rgba(255, 107, 61, 0.4);
-  color: #fff7f2;
-}
-
-.reader-dark .scroll-soft {
-  scrollbar-color: #4b4b4b transparent;
-}
-
-.reader-dark .scroll-soft::-webkit-scrollbar-thumb {
-  background-color: #4b4b4b;
+  .reader-swipe {
+    touch-action: pan-y;
+  }
 }
 
 /* ReactBits: Marquee ------------------------------------------------------ */
@@ -182,9 +205,9 @@
 .shiny-text {
   background-image: linear-gradient(
     120deg,
-    rgba(107, 114, 128, 0.6) 35%,
-    rgba(17, 17, 17, 0.95) 50%,
-    rgba(107, 114, 128, 0.6) 65%
+    rgb(var(--color-muted) / 0.6) 35%,
+    rgb(var(--color-ink) / 0.95) 50%,
+    rgb(var(--color-muted) / 0.6) 65%
   );
   background-size: 200% 100%;
   background-clip: text;
@@ -200,6 +223,159 @@
   100% {
     background-position: -100% 0;
   }
+}
+
+/* Dark editorial reader --------------------------------------------------- */
+.reader-shell {
+  color-scheme: dark;
+}
+
+.reader-shell ::selection {
+  background-color: rgba(217, 83, 47, 0.35);
+  color: #ffffff;
+}
+
+.reader-shell .react-pdf__Page__textContent ::selection {
+  background-color: rgba(217, 83, 47, 0.35);
+  color: transparent;
+}
+
+.reader-canvas {
+  --canvas-bg: #18181b;
+  --canvas-text: #edebe6;
+  --canvas-muted: #9a9893;
+  --canvas-border: rgba(255, 255, 255, 0.08);
+  --canvas-hover: rgba(255, 255, 255, 0.04);
+  --canvas-inset: rgba(255, 255, 255, 0.06);
+  --canvas-skeleton: rgba(255, 255, 255, 0.07);
+  --canvas-scrollbar: rgba(255, 255, 255, 0.16);
+}
+
+.reader-canvas[data-canvas-theme="sepia"] {
+  --canvas-bg: #efe4cf;
+  --canvas-text: #2b2318;
+  --canvas-muted: #7a6b55;
+  --canvas-border: rgba(43, 35, 24, 0.14);
+  --canvas-hover: rgba(43, 35, 24, 0.05);
+  --canvas-inset: rgba(43, 35, 24, 0.07);
+  --canvas-skeleton: rgba(43, 35, 24, 0.11);
+  --canvas-scrollbar: rgba(43, 35, 24, 0.24);
+}
+
+.reader-canvas[data-canvas-theme="light"] {
+  --canvas-bg: #fafaf8;
+  --canvas-text: #1c1c1e;
+  --canvas-muted: #6c6c70;
+  --canvas-border: rgba(0, 0, 0, 0.08);
+  --canvas-hover: rgba(0, 0, 0, 0.04);
+  --canvas-inset: rgba(0, 0, 0, 0.05);
+  --canvas-skeleton: rgba(0, 0, 0, 0.07);
+  --canvas-scrollbar: rgba(0, 0, 0, 0.2);
+}
+
+.reader-scroll {
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}
+
+.reader-scroll::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.reader-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.reader-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+.reader-scroll:hover::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.24);
+}
+
+.reader-canvas .reader-scroll {
+  scrollbar-color: var(--canvas-scrollbar) transparent;
+}
+
+.reader-canvas .reader-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--canvas-scrollbar);
+}
+
+.reader-canvas .reader-scroll:hover::-webkit-scrollbar-thumb {
+  background-color: var(--canvas-scrollbar);
+}
+
+.reader-progress {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 22px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.reader-progress:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.reader-progress::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    #d9532f var(--progress, 0%),
+    var(--canvas-skeleton) var(--progress, 0%)
+  );
+}
+
+.reader-progress::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4.5px;
+  border-radius: 50%;
+  background: #d9532f;
+  border: 2px solid var(--canvas-bg);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+.reader-progress::-moz-range-track {
+  height: 3px;
+  border-radius: 999px;
+  background: var(--canvas-skeleton);
+}
+
+.reader-progress::-moz-range-progress {
+  height: 3px;
+  border-radius: 999px;
+  background: #d9532f;
+}
+
+.reader-progress::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #d9532f;
+  border: 2px solid var(--canvas-bg);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+.reader-progress:focus-visible {
+  outline: 2px solid #d9532f;
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+
+.reader-shell .react-pdf__Page__textContent {
+  user-select: text;
 }
 
 /* Reduced motion ---------------------------------------------------------- */

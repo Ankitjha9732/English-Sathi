@@ -3,12 +3,13 @@
 import { RefObject, useEffect, useRef, useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
 import "react-pdf/dist/Page/TextLayer.css";
+import type { PdfZoomMode } from "@/lib/reader";
 
 pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
 
-export type PdfZoomMode = "fit-width" | "fit-page" | "custom";
+export type { PdfZoomMode };
 
-interface PdfPageViewProps {
+interface PdfViewerProps {
   fileUrl: string;
   pageNumber: number;
   zoomMode: PdfZoomMode;
@@ -23,7 +24,8 @@ interface Size {
   height: number;
 }
 
-const MEASURE_DEBOUNCE_MS = 120;
+const MEASURE_DEBOUNCE_MS = 110;
+const VIEWPORT_PADDING = 16;
 const PAGE_BORDER = 2;
 const LETTER_ASPECT = 8.5 / 11;
 const FALLBACK_SKELETON_WIDTH = "min(680px, calc(100vw - 64px))";
@@ -37,7 +39,7 @@ function PdfSkeleton({
 }) {
   return (
     <div
-      className="mx-auto block animate-pulse rounded-[6px] border border-line bg-surface-2"
+      className="mx-auto block animate-pulse rounded-[10px] border border-[color:var(--canvas-border)] bg-[color:var(--canvas-hover)]"
       style={{
         width: width > 0 ? width : FALLBACK_SKELETON_WIDTH,
         aspectRatio,
@@ -51,15 +53,19 @@ function PdfSkeleton({
 function PdfError({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
     <div
-      className="mx-auto flex w-full max-w-md flex-col items-center rounded-2xl border border-danger/25 bg-danger/5 p-6 text-center"
+      className="mx-auto flex w-full max-w-md flex-col items-center rounded-2xl border border-reader-danger/30 bg-reader-danger/10 p-6 text-center"
       role="alert"
     >
-      <p className="text-sm font-semibold text-ink">Could not load this PDF</p>
-      <p className="mt-1.5 break-words text-sm leading-relaxed text-muted">{message}</p>
+      <p className="text-sm font-semibold text-[color:var(--canvas-text)]">
+        Could not load this PDF
+      </p>
+      <p className="mt-1.5 break-words text-sm leading-relaxed text-[color:var(--canvas-muted)]">
+        {message}
+      </p>
       <button
         type="button"
         onClick={onRetry}
-        className="pill pill-outline mt-4 !py-1.5 text-xs !text-ink"
+        className="mt-4 inline-flex h-10 items-center justify-center rounded-xl border border-white/10 bg-reader-panel px-4 text-xs font-semibold text-reader-text transition-colors hover:bg-reader-panel-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-reader-accent"
       >
         Try again
       </button>
@@ -67,7 +73,7 @@ function PdfError({ message, onRetry }: { message: string; onRetry: () => void }
   );
 }
 
-export default function PdfPageView({
+export default function PdfViewer({
   fileUrl,
   pageNumber,
   zoomMode,
@@ -75,7 +81,7 @@ export default function PdfPageView({
   viewportRef,
   onDocumentLoadSuccess,
   onEffectiveScaleChange,
-}: PdfPageViewProps) {
+}: PdfViewerProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState<Size>({ width: 0, height: 0 });
   const [pageSize, setPageSize] = useState<Size | null>(null);
@@ -84,7 +90,7 @@ export default function PdfPageView({
   const [attempt, setAttempt] = useState(0);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  // Track the visible book panel (scroll viewport minus the page gutters).
+  // Track the visible PDF viewport. The gutter is p-4 (16px on every side).
   useEffect(() => {
     const root = rootRef.current;
     const viewportNode = viewportRef.current;
@@ -94,16 +100,14 @@ export default function PdfPageView({
 
     const measure = () => {
       timer = null;
-      const gutterNode = root.parentElement;
-      const gutter = gutterNode ? window.getComputedStyle(gutterNode) : null;
-      const padX = gutter
-        ? (parseFloat(gutter.paddingLeft) || 0) + (parseFloat(gutter.paddingRight) || 0)
-        : 0;
-      const padY = gutter
-        ? (parseFloat(gutter.paddingTop) || 0) + (parseFloat(gutter.paddingBottom) || 0)
-        : 0;
-      const width = Math.max(0, Math.floor(viewportNode.clientWidth - padX));
-      const height = Math.max(0, Math.floor(viewportNode.clientHeight - padY));
+      const width = Math.max(
+        0,
+        Math.floor(viewportNode.clientWidth - VIEWPORT_PADDING * 2 - PAGE_BORDER)
+      );
+      const height = Math.max(
+        0,
+        Math.floor(viewportNode.clientHeight - VIEWPORT_PADDING * 2 - PAGE_BORDER)
+      );
       if (width === 0) return;
       setViewport((current) =>
         current.width === width && current.height === height ? current : { width, height }
@@ -133,7 +137,7 @@ export default function PdfPageView({
     };
   }, [viewportRef]);
 
-  // Reset load state when the book changes.
+  // Reset load state when the book file changes.
   useEffect(() => {
     setAttempt(0);
     setLoadError(null);
@@ -142,8 +146,8 @@ export default function PdfPageView({
     setRenderedKey(null);
   }, [fileUrl]);
 
-  const availableWidth = Math.max(0, viewport.width - PAGE_BORDER);
-  const availableHeight = Math.max(0, viewport.height - PAGE_BORDER);
+  const availableWidth = Math.max(0, viewport.width);
+  const availableHeight = Math.max(0, viewport.height);
   const fitWidthScale = pageSize && availableWidth > 0 ? availableWidth / pageSize.width : 0;
   const fitPageScale =
     pageSize && availableWidth > 0 && availableHeight > 0
@@ -179,7 +183,8 @@ export default function PdfPageView({
     setAttempt((value) => value + 1);
   };
 
-  const source = attempt === 0 ? fileUrl : `${fileUrl}?retry=${attempt}`;
+  const source =
+    attempt === 0 ? fileUrl : `${fileUrl}${fileUrl.includes("?") ? "&" : "?"}retry=${attempt}`;
 
   return (
     <div ref={rootRef} className="relative min-w-0 shrink-0">
@@ -232,7 +237,7 @@ export default function PdfPageView({
             error={
               <PdfError message="This page could not be rendered." onRetry={retry} />
             }
-            className="overflow-hidden rounded-[6px] border border-line shadow-sm"
+            className="overflow-hidden rounded-[10px] border border-[color:var(--canvas-border)] shadow-reader-page"
           />
         </Document>
       ) : (
@@ -240,7 +245,7 @@ export default function PdfPageView({
       )}
       {showSkeleton ? (
         <div className="pointer-events-none absolute inset-0 z-10" aria-hidden="true">
-          <div className="h-full w-full animate-pulse rounded-[6px] border border-line bg-surface-2" />
+          <div className="h-full w-full animate-pulse rounded-[10px] border border-[color:var(--canvas-border)] bg-[color:var(--canvas-hover)]" />
         </div>
       ) : null}
     </div>

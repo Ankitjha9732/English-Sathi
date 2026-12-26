@@ -248,6 +248,10 @@ export function deleteBook(bookId: number): Promise<{ ok: boolean }> {
   return request<{ ok: boolean }>(`/books/${bookId}`, { method: "DELETE" });
 }
 
+export function reExtractBook(bookId: number): Promise<Book> {
+  return request<Book>(`/books/${bookId}/re-extract`, { method: "POST" });
+}
+
 // ---------------------------------------------------------------------------
 // Translation
 // ---------------------------------------------------------------------------

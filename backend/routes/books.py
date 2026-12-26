@@ -127,6 +127,49 @@ def get_book_file(book_id: int, db=Depends(get_db)):
     )
 
 
+@router.post("/books/{book_id}/re-extract")
+async def re_extract_book(book_id: int, db=Depends(get_db)) -> dict:
+    row = db.execute(
+        "select id, title, language, file_path, file_type, page_count, created_at from books where id = ?",
+        (book_id,),
+    ).fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Book not found")
+
+    books_root = BOOKS_DIR.resolve()
+    stored_path = row["file_path"] or ""
+    candidate = (books_root / stored_path).resolve()
+    if not stored_path or books_root not in candidate.parents or not candidate.is_file():
+        raise HTTPException(status_code=404, detail="The original book file is missing")
+
+    try:
+        data = await run_in_threadpool(candidate.read_bytes)
+        pages = await run_in_threadpool(extract_text, data, row["file_type"])
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except OSError as exc:
+        raise HTTPException(status_code=500, detail="Could not read the stored book file") from exc
+
+    try:
+        # Only the extracted page text is replaced — vocabulary stays untouched.
+        db.execute("delete from book_pages where book_id = ?", (book_id,))
+        db.executemany(
+            "insert into book_pages (book_id, page_number, content) values (?, ?, ?)",
+            [(book_id, i + 1, content) for i, content in enumerate(pages)],
+        )
+        db.execute("update books set page_count = ? where id = ?", (len(pages), book_id))
+        db.commit()
+    except Exception as exc:
+        db.rollback()
+        raise HTTPException(status_code=500, detail="Could not update the book text") from exc
+
+    updated = db.execute(
+        "select id, title, language, file_type, page_count, created_at from books where id = ?",
+        (book_id,),
+    ).fetchone()
+    return _book_row_to_dict(updated)
+
+
 @router.get("/books/{book_id}/pages/{page_number}")
 def get_page(book_id: int, page_number: int, db=Depends(get_db)) -> dict:
     if not db.execute("select id from books where id = ?", (book_id,)).fetchone():
